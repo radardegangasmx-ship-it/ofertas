@@ -461,7 +461,8 @@
     <p class="meta" id="meta" role="status" aria-live="polite">Buscando ofertas…</p>
     <label class="order" id="order">Ordenar por
     <select class="sort" id="sort" autocomplete="off">
-      <option value="new" selected>Más recientes</option>
+      <option value="mix" selected>Mejor mezcla</option>
+      <option value="new">Más recientes</option>
       <option value="desc">Mayor descuento</option>
       <option value="low">Menor precio</option>
       <option value="high">Mayor precio</option>
@@ -512,7 +513,7 @@
   var FRESH_MIN = 30, STALE_MIN = 120;   // verde hasta 30 min, ámbar hasta 2 h, gris después
   var PAGE = 24;                          // tarjetas por tanda
   var data = { items: [], groups: [], updatedAt: null, v: null };
-  var st = { group: 'Todas', store: 'Todas', sort: 'new', favOnly: false, bf: false , max: 0, min: 0, disc: 0, sec: '' };
+  var st = { group: 'Todas', store: 'Todas', sort: 'mix', favOnly: false, bf: false , max: 0, min: 0, disc: 0, sec: '' };
   // Season band. Times are CDMX (UTC-6). The band hides itself outside the season.
   var BF_START = Date.parse('2026-11-27T06:00:00Z');   // Fri 27-nov 00:00
   var BF_AFTER = Date.parse('2026-11-28T06:00:00Z');   // Sat 28-nov 00:00
@@ -591,7 +592,7 @@
       : art === 'off' ? '<path d="M20 20l56 56" stroke="#ff6b3d" stroke-width="6"/>' : '<path d="M48 48V4A44 44 0 0 1 86 26Z" fill="currentColor" opacity=".18" stroke="none"/><path d="M48 48L86 26"/><circle cx="48" cy="48" r="4" fill="currentColor"/>';
     return '<li class="empty"><svg class="dial" viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="48" cy="48" r="44"/><circle cx="48" cy="48" r="29" opacity=".4"/><circle cx="48" cy="48" r="14" opacity=".4"/>' + extra + '</svg><h2>' + title + '</h2><p>' + text + '</p>' + (id ? '<button type="button" id="' + id + '">' + label + '</button>' : '') + '</li>';
   }
-  var SORTS = { desc: function (a, b) { return b.discount - a.discount || a.price - b.price; },
+  var SORTS = { mix: function () { return 0; }, desc: function (a, b) { return b.discount - a.discount || a.price - b.price; },
     new: function (a, b) { return b._ts - a._ts || b.id - a.id; },
     low: function (a, b) { return a.price - b.price; }, high: function (a, b) { return b.price - a.price; } };
   function passes(i, f) {
@@ -600,10 +601,30 @@
   }
   function filtered() {
     var q = plain($('q').value.trim());
-    return data.items.filter(function (i) {
+    var rows = data.items.filter(function (i) {
       return alive(i) && (!st.sec || i.section === st.sec) && passes(i, st) && (!st.favOnly || favs.has(i.id)) && (!st.bf || i.bf) && (!q || i._q.indexOf(q) !== -1);
     // Mercado Libre always goes first (owner, 26-nov-2026), whatever the order or filter.
-    }).sort(function (a, b) { return ((st.sort === 'low' || st.sort === 'high') ? 0 : ((b.store === 'Mercado Libre') - (a.store === 'Mercado Libre'))) || SORTS[st.sort](a, b); });
+    }); if (st.sort === 'mix') return mixed(rows); return rows.sort(function (a, b) { return ((st.sort === 'low' || st.sort === 'high' || st.sort === 'mix') ? 0 : ((b.store === 'Mercado Libre') - (a.store === 'Mercado Libre'))) || SORTS[st.sort](a, b); });
+  }
+  // Best mix (default): quality first inside each group, then groups take turns, never more than 2 in a row of the same store.
+  function score(i) {
+    var d = i.discount, s = d >= 40 && d < 60 ? 3 : d >= 25 && d < 40 ? 2 : d >= 60 && d < 70 ? 1 : d >= 70 ? 0 : 1;
+    if (i.price >= 150 && i.price <= 900) s += 1; else if (i.price > 2000) s -= 1;
+    if (Date.now() - i._ts < 6 * 3600000) s += 1;
+    return s;
+  }
+  function mixed(list) {
+    var by = {}, order = [];
+    list.forEach(function (i) { var g = i.group || 'Otros'; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(i); });
+    order.forEach(function (g) { by[g].sort(function (a, b) { return score(b) - score(a) || b._ts - a._ts || b.id - a.id; }); });
+    var out = [], left = list.length;
+    while (left) { order.forEach(function (g) { if (by[g].length) { out.push(by[g].shift()); left--; } }); }
+    for (var k = 2; k < out.length; k++) {
+      if (out[k].store === out[k - 1].store && out[k].store === out[k - 2].store) {
+        for (var j = k + 1; j < out.length; j++) { if (out[j].store !== out[k].store) { var x = out.splice(j, 1)[0]; out.splice(k, 0, x); break; } }
+      }
+    }
+    return out;
   }
 
   // ---------- Secciones (Relampago / Liquidacion) ----------
@@ -866,7 +887,7 @@
     if (st.min) p.push('min=' + st.min);
     if (st.max) p.push('max=' + st.max);
     if (st.disc) p.push('d=' + st.disc);
-    if (st.sort !== 'new') p.push('o=' + st.sort);
+    if (st.sort !== 'mix') p.push('o=' + st.sort);
     if (st.sec) p.push('s=' + st.sec);
     if (st.favOnly) p.push('f=1');
     try { history.replaceState(history.state, '', location.pathname + (p.length ? '?' + p.join('&') : '') + location.hash); } catch (e) {}
