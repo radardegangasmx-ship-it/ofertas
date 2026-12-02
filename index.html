@@ -118,10 +118,10 @@
 
   /* Season band (before / during / after): one component, colours per phase */
   .bf { display:flex; align-items:center; gap:11px; width:100%; min-height:64px; padding:9px 14px; margin:0; border:0; border-radius:0; color:#fff; font:inherit; text-align:left; }
-  .bf[data-ph="before"] { background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.05) 22px 34px),linear-gradient(100deg,#14090a,#3a0f12); }
-  .bf[data-ph="during"] { background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.12) 22px 34px),linear-gradient(100deg,#d92a1c,#c9530a); }
-  .bf[data-ph="after"] { background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.05) 22px 34px),linear-gradient(100deg,#10231c,#1f4435); }
-  button.bf { cursor:pointer; }
+  .bf[data-th="festivo"] { background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.08) 22px 34px),linear-gradient(100deg,#a3201a,#14613f); }
+  .bf[data-th="caliente"] { background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.12) 22px 34px),linear-gradient(100deg,#d92a1c,#c9530a); }
+  .bf[data-th="noche"] { background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.05) 22px 34px),linear-gradient(100deg,#0e1c17,#1f4435); }
+  a.bf { cursor:pointer; text-decoration:none; }
   .bf svg { width:40px; height:40px; flex:none; }
   .bf .tx { flex:1; min-width:0; display:block; line-height:1.15; }
   .bf .tx small { display:block; font-size:0.6875rem; font-weight:700; }
@@ -131,7 +131,6 @@
   .bf .box { display:block; min-width:38px; background:#06120e; border-radius:8px; padding:3px 5px; text-align:center; line-height:1.1; font-variant-numeric:tabular-nums; }
   .bf .box b { display:block; font-size:1.125rem; } .bf .box small { display:block; font-size:0.5625rem; letter-spacing:.08em; }
   .bf .go { flex:none; background:#06120e; border-radius:10px; padding:7px 11px; font-size:0.75rem; font-weight:800; line-height:1.15; text-align:center; }
-  .bf[aria-pressed="true"] { box-shadow:inset 0 -4px 0 #b6f23c; }
   .bf:focus-visible { outline:3px solid #fff; outline-offset:-5px; }
   .bfwrap[hidden] { display:none; }
   @media (max-width:350px) { .bf { gap:8px; padding:8px 10px; } .bf svg { width:30px; height:30px; } .bf .tx b { font-size:1.0625rem; } }
@@ -251,7 +250,6 @@
   }
   @media (min-width:700px) { .bf { justify-content:center; } .bf .tx { flex:none; } }
   @media (max-width:350px) { header .join { gap:6px; } header .join .wa { font-size:0.8125rem; padding:0 6px; gap:6px; white-space:nowrap; } .lists { gap:6px; } .lists select { font-size:0.75rem; padding:0 2px; } }
-  .bf[data-ph="before"] svg path:first-child { fill:#ff5a2a; } .bf[data-ph="before"] svg circle { fill:#14090a; }
   .card { border-radius:16px; }
   .card.ml { border:2px solid #8fc41f; }
   :root[data-theme="dark"] .card.ml { border-color:#b4f03c; }
@@ -514,10 +512,7 @@
   var PAGE = 24;                          // tarjetas por tanda
   var data = { items: [], groups: [], updatedAt: null, v: null };
   var st = { group: 'Todas', store: 'Todas', sort: 'mix', favOnly: false, bf: false , max: 0, min: 0, disc: 0, sec: '' };
-  // Season band. Times are CDMX (UTC-6). The band hides itself outside the season.
-  var BF_START = Date.parse('2026-11-27T06:00:00Z');   // Fri 27-nov 00:00
-  var BF_AFTER = Date.parse('2026-11-28T06:00:00Z');   // Sat 28-nov 00:00
-  var BF_END = BF_AFTER;   // owner, 28-nov-2026: Black Friday is over, the band is not shown any more
+  // Season band: the panel (Ajustes > Franja de la pagina) writes it into ofertas.json as data.season; it hides itself outside its dates.
   var favs = new Set();
   try { favs = new Set(JSON.parse(localStorage.getItem('rg_favs') || '[]')); } catch (e) {}
   function saveFavs() { try { localStorage.setItem('rg_favs', JSON.stringify(Array.from(favs))); } catch (e) {} }
@@ -741,34 +736,21 @@
   }
 
   var BF_TAG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h19l17 17-19 19L6 25z" fill="#06120e"/><circle cx="14" cy="14" r="3.5" fill="#ff5a2a"/><path d="M28 15l-11 13h7l-3 9 11-13h-7z" fill="#b6f23c"/></svg>';
-  var BF_RADAR = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#b6f23c"><circle cx="24" cy="24" r="21" stroke-width="3"/><circle cx="24" cy="24" r="12" stroke-width="2" opacity=".5"/><path d="M24 24l18-10" stroke-width="3"/><circle cx="31" cy="15" r="4" fill="#ff6b3d" stroke="none"/></svg>';
   function bfBox(n, l) { return '<span class="box"><b>' + (n < 10 ? '0' : '') + n + '</b><small>' + l + '</small></span>'; }
-  // The "Ver ofertas" button exists only when at least one offer is really flagged as Black Friday.
   function bfBand() {
-    var now = Date.now(), ph = now < BF_START ? 'before' : now < BF_AFTER ? 'during' : now < BF_END ? 'after' : '';
-    $('bfwrap').hidden = !ph;
-    var n = data.items.filter(function (i) { return i.bf; }).length, tap = false;   // owner, 26-nov-2026: the band is only an announcement
-    if (!tap) st.bf = false;
-    if (!ph) return;
-    var icon = ph === 'after' ? BF_RADAR : BF_TAG, kicker, title = 'BLACK FRIDAY', sub, right = '';
-    if (ph === 'before') {
-      var m = Math.max(0, Math.ceil((BF_START - now) / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
-      kicker = 'Ya casi'; sub = 'Empieza el viernes a las 00:00';
-      right = '<span class="clk">' + (d ? bfBox(d, 'DÍAS') : '') + bfBox(h, 'HRS') + bfBox(m % 60, 'MIN') + '</span>';
-    } else if (ph === 'during') {
-      kicker = 'Es hoy'; sub = tap ? (n === 1 ? '1 oferta marcada' : n + ' ofertas marcadas') : 'Revisa los precios del día';
-    } else {
-      kicker = 'Se acabó el viernes'; title = 'EL RADAR SIGUE'; sub = 'Seguimos revisando precios';
-    }
-    if (tap) right = '<span class="go">' + (st.bf ? 'Ver<br>todas' : 'Ver<br>ofertas') + '</span>';
-    var tag = tap ? 'button' : 'div', b = $('bf');
-    if (b.tagName.toLowerCase() !== tag) {
-      var next = document.createElement(tag); next.id = 'bf'; b.parentNode.replaceChild(next, b); b = next;
-      if (tap) { b.type = 'button'; b.onclick = function () { st.bf = !st.bf; bfBand(); render(); window.scrollTo({ top: 0 }); }; }
-    }
-    b.className = 'bf'; b.setAttribute('data-ph', ph);
-    if (tap) b.setAttribute('aria-pressed', st.bf);
-    b.innerHTML = icon + '<span class="tx"><small>' + kicker + '</small><b>' + title + '</b><span>' + sub + '</span></span>' + right;
+    var s = data.season, now = Date.now(), a = s ? Date.parse(s.start) : NaN, z = s ? Date.parse(s.end) : NaN;
+    var on = !!(s && s.title && isFinite(a) && isFinite(z) && now >= a && now < z);
+    $('bfwrap').hidden = !on;
+    st.bf = false;
+    if (!on) return;
+    var m = Math.max(0, Math.ceil((z - now) / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+    var clock = '<span class="clk">' + (d ? bfBox(d, 'DÍAS') : '') + bfBox(h, 'HRS') + bfBox(m % 60, 'MIN') + '</span>';
+    var link = s.link && /^[?][A-Za-z0-9=&%_.+-]{1,120}$/.test(s.link) ? s.link : '';
+    var tag = link ? 'a' : 'div', b = $('bf');
+    if (b.tagName.toLowerCase() !== tag) { var next = document.createElement(tag); next.id = 'bf'; b.parentNode.replaceChild(next, b); b = next; }
+    if (link) b.setAttribute('href', link); else b.removeAttribute('href');
+    b.className = 'bf'; b.setAttribute('data-th', ['festivo', 'caliente', 'noche'].indexOf(s.theme) >= 0 ? s.theme : 'festivo');
+    b.innerHTML = BF_TAG + '<span class="tx"><small>' + esc(s.name || '') + '</small><b>' + esc(s.title) + '</b>' + (s.subtitle ? '<span>' + esc(s.subtitle) + '</span>' : '') + '</span>' + (link ? '<span class="go">Ver<br>ofertas</span>' : clock);
   }
 
   // ---------- Filtros (se arman una vez por carga; al tocar solo cambian de estado, el foco no se pierde) ----------
