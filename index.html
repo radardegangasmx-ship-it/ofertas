@@ -7,14 +7,19 @@
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://radardegangasmx.pages.dev/">
 <script>
-// The page moved to https://radardegangasmx.pages.dev (owner, 7-dic-2026). Old shared links keep working:
-// #o<id> opens that offer's own page; everything else opens the home page. (ofertas.json stays here, unused.)
+// The page moved to https://radardegangasmx.pages.dev (owner, 7-dic-2026). Every old link keeps working:
+// #o<id> -> that offer's page, ?max=<n> (gift budgets) -> /p/menos-de-<n>, ?ch= is kept; anything else -> home.
+// The same file is served as 404.html, so old paths that no longer exist land on the new page too. (ofertas.json stays here, unused.)
 (function () {
   var base = 'https://radardegangasmx.pages.dev';
-  var m = location.hash.match(/^#o(\d+)/);
-  var q = location.search.match(/[?&]ch=([a-z]+)/);
-  var ch = q ? '?ch=' + q[1] : '';
-  location.replace(m ? base + '/o/' + m[1] + ch : base + '/' + ch);
+  var q = location.search;
+  var ch = (q.match(/[?&]ch=([a-z]+)/) || [])[1];
+  var max = (q.match(/[?&]max=(\d+)/) || [])[1];
+  var offer = (location.hash.match(/^#o(\d+)/) || [])[1];
+  var path = '/';
+  if (offer) path = '/o/' + offer;
+  else if (max && [299, 499, 999, 1999].indexOf(Number(max)) >= 0) path = '/p/menos-de-' + max;
+  location.replace(base + path + (ch ? '?ch=' + ch : ''));
 })();
 </script>
 <meta http-equiv="refresh" content="2;url=https://radardegangasmx.pages.dev/">
