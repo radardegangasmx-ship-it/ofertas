@@ -313,13 +313,14 @@
   @media (max-height:520px) and (max-width:739px) { .grid { grid-template-columns:repeat(3, minmax(0,1fr)); } }
   @media (max-width:350px) { .acts { gap:4px; } }
   /* Section tabs and clean filter pills (owner, 27-nov-2026) */
-  .tabs { display:flex; justify-content:space-between; position:relative; border-bottom:1px solid var(--line); --coral:#d6361c; }
+  .tabs { display:flex; justify-content:space-between; gap:18px; position:relative; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; border-bottom:1px solid var(--line); --coral:#d6361c; }
+  .tabs::-webkit-scrollbar { display:none; }
   :root[data-theme="dark"] .tabs { --coral:#ff6a3d; }
-  .tabs button { display:flex; align-items:center; gap:6px; min-height:44px; border:0; background:none; padding:0 2px; font:inherit; font-size:0.875rem; font-weight:700; color:var(--ink2); cursor:pointer; white-space:nowrap; }
+  .tabs button { flex:none; display:flex; align-items:center; gap:6px; min-height:44px; border:0; background:none; padding:0 2px; font:inherit; font-size:0.875rem; font-weight:700; color:var(--ink2); cursor:pointer; white-space:nowrap; }
   .tabs button[aria-pressed="true"] { color:var(--ink); }
   .tabs small { font-size:0.75rem; font-weight:400; }
   .tabs svg { color:var(--coral); flex:none; }
-  .tabs .ink { position:absolute; left:0; bottom:-1px; height:3px; width:0; border-radius:3px; background:var(--coral); transition:transform .32s ease, width .32s ease; }
+  .tabs .ink { position:absolute; left:0; bottom:0; height:3px; width:0; border-radius:3px; background:var(--coral); transition:transform .32s ease, width .32s ease; }
   .tabs .flash svg { animation:rg-flash .55s ease 2; }
   @keyframes rg-flash { 50% { transform:scale(1.45); filter:drop-shadow(0 0 7px #ff6a3d); } }
   .grid.enter > li { animation:rg-enter .38s ease both; }
@@ -483,7 +484,7 @@
   <p>En el canal avisamos cuando cae algo bueno.</p>
   <a class="fwa" href="https://whatsapp.com/channel/0029VbDXk5bJ3jv4KLXr1o3B" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .4l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.1.1.6-.1 1.1Z"/></svg>Ofertas en tu WhatsApp</a>
   <a class="ftg" href="https://t.me/radardegangasmx" rel="noopener">Telegram</a>
-  <p>No vendemos: te llevamos a la tienda y el precio final lo ves al pagar. Los precios cambian rápido.</p>
+  <p>Somos un proyecto independiente de afiliados, no un canal oficial de ninguna tienda. No vendemos: te llevamos a la tienda y el precio final lo ves al pagar. Los precios cambian rápido.</p>
   <p id="age"></p>
 </div></footer>
 <button type="button" class="up" id="up" aria-label="Volver arriba" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -527,8 +528,9 @@
   // Owner, 7-dic-2026: payments as Mercado Libre showed them; "sin intereses" only when it said so; never a bank list.
   function msiHtml(i) {
     if (!i.msi || !(i.msi.n > 1) || !(i.msi.a > 0)) return '';
-    var head = i.msi.f ? '<b class="free">Hasta ' + i.msi.n + ' meses sin intereses de ' + money2(i.msi.a) + '</b>' : '<b>' + i.msi.n + ' meses de ' + money2(i.msi.a) + '</b>';
-    return '<div class="msi">' + head + 'Según Mercado Libre al revisarlo; depende de tu banco y tarjeta. <a href="' + esc(i.url) + '" target="_blank" rel="noopener sponsored">Ver opciones de pago</a></div>';
+    // General wording only (owner, 7-dic-2026, advice of Mercado Libre's AI and Antigravity): exact plans change by bank and card.
+    var head = i.msi.f ? '<b class="free">Puede tener meses sin intereses</b>' : '<b>Puede pagarse a meses</b>';
+    return '<div class="msi">' + head + 'Depende de tu banco y tarjeta; lo confirmas al pagar en Mercado Libre. <a href="' + esc(i.url) + '" target="_blank" rel="noopener sponsored">Ver opciones de pago</a></div>';
   }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var plain = function (s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
@@ -550,12 +552,37 @@
   var ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.2 1.1-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .4l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.1.1.6-.1 1.1Z"/></svg>';
   var ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.600 3 5 6.500 5c2 0 3.700 1.100 5.500 3.200C13.800 6.100 15.500 5 17.500 5 21 5 22.800 8.600 21.500 11.700 19.500 16.400 12 21 12 21Z"/></svg>';
 
+  // Accent-free lowercase match for bundle/lot titles used by the "Para revender" tab.
+  var RE_REV = /\b(?:packs?|paquetes?|kits?|sets?|lotes?|mayoreo|juego\s+de)\b|(?:^|[^.,\d])(?:[3-9]|[1-9]\d+)(?:\s*-?\s*(?:piezas?|pzas?|pzs?|unidades|pares|packs?)|x)\b|\bx(?:[3-9]|[1-9]\d+)(?![.,\d])\b/;
+  var MX_DAY;
+  try { MX_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) {}
+  function mxDay(ts) {
+    if (MX_DAY) return MX_DAY.format(ts);
+    var d = new Date(ts - 6 * 3600000);
+    return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+  }
+  var lastDay = mxDay(Date.now());
+  function endsToday(i) { return !!(i._end && i._end > Date.now() && i._endDay === mxDay(Date.now())); }
+  function timed(i) { return !!(i._end && (i.section === 'relampago' || endsToday(i))); }
+  function rsHtml(i) {
+    var p = [];
+    if (i._r) p.push('★ ' + i._r.toFixed(1));
+    if (i._s) p.push(i._s >= 1000 ? '+' + Math.floor(i._s / 1000) + ' mil vendidos' : '+' + i._s + ' vendidos');
+    return p.length ? '<div class="was">' + p.join(' · ') + '</div>' : '';
+  }
+
   // Prepara cada oferta una sola vez (búsqueda, título limpio, hora) para que filtrar y ordenar sea rápido
   function prep(d) {
     var items = (d.items || []).filter(function (i) { return i && i.id != null && isFinite(i.price) && i.url; });
     items.forEach(function (i) {
       i._c = clean(i.title || 'Oferta'); i._q = plain(i.title || ''); i._ts = Date.parse(i.checkedAt) || 0; i._min = isMin(i.title || ''); i._end = Date.parse(i.endsAt) || 0;
+      i._endDay = i._end ? mxDay(i._end) : '';
       i.discount = Number(i.discount) || 0; i.price = Number(i.price); i.before = Number(i.before) || i.price;
+      var r = Number(i.r), s = Number(i.s);
+      i._r = isFinite(r) && r >= 1 && r <= 5 ? r : 0;
+      i._s = isFinite(s) && s > 0 ? Math.floor(s) : 0;
+      // Never used or second-hand items (advice of Mercado Libre's AI); new or refurbished only.
+      i._rev = !/\b(usad[oa]s?|seminuev[oa]s?|segunda mano)\b/.test(i._q) && (RE_REV.test(i._q) || (i.discount >= 50 && i.price <= 600));
     });
     d.items = items; return d;
   }
@@ -575,12 +602,12 @@
   }
   // Miniatura si existe (pesa mucho menos); si falla, la foto grande. El espacio ya está reservado (aspect-ratio) y no hay saltos.
   function photo(i, idx) {
-    var src = i.thumb || i.img, eager = idx < 4;
-    return '<div class="ph' + (src ? '' : ' noimg') + (i.section === 'relampago' && i._end ? ' timed' : '') + '">' +
+    var src = i.thumb || i.img, eager = idx < 4, tm = timed(i);
+    return '<div class="ph' + (src ? '' : ' noimg') + (tm ? ' timed' : '') + '">' +
       (src ? '<img src="' + esc(src) + '"' + (i.thumb && i.img ? ' data-full="' + esc(i.img) + '"' : '') + ' alt="" width="400" height="400" decoding="async" ' + (eager ? 'fetchpriority="high"' : 'loading="lazy"') + '>' : '') +
       (i.discount > 0 ? '<span class="off" aria-label="' + i.discount + ' por ciento de descuento">-' + i.discount + '%</span>' : '') +
       '<button type="button" class="heart" data-fav="' + i.id + '" aria-pressed="' + favs.has(i.id) + '" aria-label="Guardar oferta: ' + esc(i._c) + '" title="Guardar">' + ICON_HEART + '</button>' +
-      (i.section === 'relampago' && i._end ? '<span class="time">Termina en <b data-end="' + i._end + '">' + left(i._end) + '</b></span>' : '') + '</div>';
+      (tm ? '<span class="time">Termina en <b data-end="' + i._end + '">' + left(i._end) + '</b></span>' : '') + '</div>';
   }
   var TONES = { Amazon: 'amazon', Nike: 'nike', Walmart: 'walmart', Coppel: 'coppel', Liverpool: 'liverpool', Suburbia: 'suburbia' };
   function card(i, idx) {
@@ -609,9 +636,12 @@
   function filtered() {
     var q = plain($('q').value.trim());
     var rows = data.items.filter(function (i) {
-      return alive(i) && (!st.sec || i.section === st.sec) && passes(i, st) && (!st.favOnly || favs.has(i.id)) && (!st.bf || i.bf) && (!q || i._q.indexOf(q) !== -1);
+      return alive(i) && inSec(i, st.sec) && passes(i, st) && (!st.favOnly || favs.has(i.id)) && (!st.bf || i.bf) && (!q || i._q.indexOf(q) !== -1);
     // Mercado Libre always goes first (owner, 26-nov-2026), whatever the order or filter.
-    }); if (st.sort === 'mix') return mixed(rows); return rows.sort(function (a, b) { return ((st.sort === 'low' || st.sort === 'high' || st.sort === 'mix') ? 0 : ((b.store === 'Mercado Libre') - (a.store === 'Mercado Libre'))) || SORTS[st.sort](a, b); });
+    });
+    if (st.sec === 'hoy' && st.sort === 'mix') return rows.sort(function (a, b) { return a._end - b._end || score(b) - score(a) || rsTie(b) - rsTie(a) || b._ts - a._ts || b.id - a.id; });
+    if (st.sort === 'mix') return mixed(rows);
+    return rows.sort(function (a, b) { return ((st.sort === 'low' || st.sort === 'high' || st.sort === 'mix') ? 0 : ((b.store === 'Mercado Libre') - (a.store === 'Mercado Libre'))) || SORTS[st.sort](a, b); });
   }
   // Best mix (default): quality first inside each group, then groups take turns, never more than 2 in a row of the same store.
   function score(i) {
@@ -620,10 +650,17 @@
     if (Date.now() - i._ts < 6 * 3600000) s += 1;
     return s;
   }
+  // Soft tie-breaker inside equal-score deals using rating (r) and sales (s).
+  function rsTie(i) {
+    var n = 0;
+    if (i._r >= 4.5) n += 2; else if (i._r >= 4) n += 1; else if (i._r > 0 && i._r < 3.5) n -= 1;
+    if (i._s >= 1000) n += 2; else if (i._s >= 100) n += 1;
+    return n;
+  }
   function mixed(list) {
     var by = {}, order = [];
     list.forEach(function (i) { var g = i.group || 'Otros'; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(i); });
-    order.forEach(function (g) { by[g].sort(function (a, b) { return score(b) - score(a) || b._ts - a._ts || b.id - a.id; }); });
+    order.forEach(function (g) { by[g].sort(function (a, b) { return score(b) - score(a) || rsTie(b) - rsTie(a) || b._ts - a._ts || b.id - a.id; }); });
     var out = [], left = list.length;
     while (left) { order.forEach(function (g) { if (by[g].length) { out.push(by[g].shift()); left--; } }); }
     for (var k = 2; k < out.length; k++) {
@@ -634,15 +671,18 @@
     return out;
   }
 
-  // ---------- Secciones (Relampago / Liquidacion) ----------
+  // ---------- Secciones (Relampago / Se acaban hoy / Liquidacion / Para revender) ----------
   var SEC = {
-    relampago: { name: 'Relámpago', icon: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>', gone: 'Las relámpago ya terminaron', hint: 'Duran pocas horas. Vuelve más tarde.' },
-    liquidacion: { name: 'Liquidación', icon: '<path d="M3 3h8l10 10-8 8L3 11z"/><path d="M12 9v7M9.5 13.5L12 16l2.5-2.5"/>', gone: 'Por ahora no hay liquidación', hint: 'Vuelve más tarde.' }
+    relampago: { name: 'Relámpago', icon: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>', gone: 'Las relámpago ya terminaron', hint: 'Duran pocas horas. Vuelve más tarde.', warn: 'Pueden agotarse antes' },
+    hoy: { name: 'Se acaban hoy', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', gone: 'Ya no quedan ofertas que terminen hoy', hint: 'Estas terminan hoy. El precio puede cambiar antes.', warn: 'Estas terminan hoy. El precio puede cambiar antes.' },
+    liquidacion: { name: 'Liquidación', icon: '<path d="M3 3h8l10 10-8 8L3 11z"/><path d="M12 9v7M9.5 13.5L12 16l2.5-2.5"/>', gone: 'Por ahora no hay liquidación', hint: 'Vuelve más tarde.' },
+    revender: { name: 'Para revender', icon: '<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/>', gone: 'Por ahora no hay ofertas para revender', hint: 'Paquetes y descuentos grandes que conviene comprar para revender. Revisa el precio final y el envío al pagar.', warn: 'Paquetes y descuentos grandes que conviene comprar para revender. Revisa el precio final y el envío al pagar.' }
   };
   function alive(i) { return !i._end || i._end > Date.now(); }
   function left(end) { var m = Math.max(1, Math.ceil((end - Date.now()) / 60000)), h = Math.floor(m / 60); return h ? h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; }
-  function pool() { return st.sec ? data.items.filter(function (i) { return i.section === st.sec; }) : data.items; }
-  function secCount(k) { return data.items.filter(function (i) { return i.section === k && alive(i); }).length; }
+  function inSec(i, k) { return !k ? true : k === 'revender' ? !!i._rev : k === 'hoy' ? endsToday(i) : i.section === k; }
+  function pool() { return st.sec ? data.items.filter(function (i) { return inSec(i, st.sec) && alive(i); }) : data.items; }
+  function secCount(k) { return data.items.filter(function (i) { return inSec(i, k) && alive(i); }).length; }
   function moveInk(b) {
     var ink = $('tabs').querySelector('.ink'); if (!ink) return;
     b = b || $('tabs').querySelector('[aria-pressed="true"]');
@@ -741,7 +781,7 @@
       $('reset').onclick = clearAll; more.hidden = true;
     } else appendMore(Math.max(PAGE, keep || 0));
     var act = st.bf || st.favOnly || st.max || st.min || st.disc || st.group !== 'Todas' || st.store !== 'Todas' || $('q').value.trim();
-    $('meta').innerHTML = '<span><b>' + view.length + (view.length === 1 ? ' oferta' : ' ofertas') + '</b></span>' + (st.sec === 'relampago' && view.length ? '<span class="warn">Pueden agotarse antes</span>' : '');
+    $('meta').innerHTML = '<span><b>' + view.length + (view.length === 1 ? ' oferta' : ' ofertas') + '</b></span>' + (st.sec && SEC[st.sec].warn && view.length ? '<span class="warn">' + SEC[st.sec].warn + '</span>' : '');
     $('age').textContent = data.updatedAt ? 'Actualizada ' + ago(data.updatedAt) + '.' : '';
     paintNav(view.length);
     var hl = hlId != null && document.getElementById('o' + hlId); if (hl) hl.classList.add('hl');
@@ -965,8 +1005,8 @@
   var zoom = $('zoom'), zoomPushed = false;
   function openZoom(id) {
     var i = data.items.filter(function (x) { return x.id === id; })[0]; if (!i || !(i.img || i.thumb) || !zoom.showModal) return;
-    zoom.innerHTML = '<div class="zbox"><div class="zpic"><img src="' + esc(i.img || i.thumb) + '" alt="' + esc(i._c) + '"></div><div class="zinfo"><span class="ztag' + (i.store === 'Mercado Libre' ? ' ml' : '') + '">' + esc(i.store) + '</span><h3>' + esc(i._c) + '</h3><div class="price">' + money(i.price) + '</div>' +
-      (i.section === 'relampago' && i._end ? '<div class="was"><b>Relámpago: termina en ' + left(i._end) + '</b></div>' : i.section === 'liquidacion' ? '<div class="was"><b>Liquidación</b></div>' : '') +
+    zoom.innerHTML = '<div class="zbox"><div class="zpic"><img src="' + esc(i.img || i.thumb) + '" alt="' + esc(i._c) + '"></div><div class="zinfo"><span class="ztag' + (i.store === 'Mercado Libre' ? ' ml' : '') + '">' + esc(i.store) + '</span><h3>' + esc(i._c) + '</h3><div class="price">' + money(i.price) + '</div>' + rsHtml(i) +
+      (timed(i) ? '<div class="was"><b>' + (i.section === 'relampago' ? 'Relámpago: termina en ' : i.section === 'liquidacion' ? 'Liquidación · termina en ' : 'Termina en ') + '</b><b data-end="' + i._end + '">' + left(i._end) + '</b></div>' : i.section === 'liquidacion' ? '<div class="was"><b>Liquidación</b></div>' : '') +
       (i.before > i.price ? '<div class="was">Antes <s>' + money(i.before) + '</s>' + (i.discount > 0 ? ' · <b class="zoff">-' + i.discount + '%</b>' : '') + '</div>' : '') + msiHtml(i) + actions(i) + '</div><button type="button" class="zx" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>';
     zoom.setAttribute('data-id', i.id); zoom.showModal(); zoomPushed = true; history.pushState({ zoom: 1 }, '');
   }
@@ -1009,7 +1049,9 @@
   // El "hace X min" se mueve solo, sin volver a pintar las tarjetas
   function tick() {
     if (document.hidden) return;
-    if (prune()) { renderTabs(); buildChips(); render(shown); }
+    var d = mxDay(Date.now()), dayChanged = d !== lastDay;
+    if (dayChanged) lastDay = d;
+    if (prune() || dayChanged) { renderTabs(); buildChips(); render(shown); }
     arm();
     document.querySelectorAll('b[data-end]').forEach(function (el) { el.textContent = left(Number(el.getAttribute('data-end'))); });
     document.querySelectorAll('.fresh[data-t]').forEach(function (el) {
