@@ -691,7 +691,9 @@
   }
   var introDone = false;
   function renderTabs() {
-    var keys = Object.keys(SEC).filter(secCount);
+    // "Para revender" waits for January's slow month (owner, 7-dic-2026): in December it takes space from gifts.
+    var revOpen = new Date(Date.now() - 6 * 3600000).toISOString().slice(0, 10) >= '2027-01-07';
+    var keys = Object.keys(SEC).filter(function (k) { return (k !== 'revender' || revOpen) && secCount(k); });
     $('tabsWrap').hidden = !keys.length && !st.sec;
     var focused = $('tabs').contains(document.activeElement);
     $('tabs').innerHTML = [''].concat(keys).map(function (k) {
